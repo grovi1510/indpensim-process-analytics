@@ -1,0 +1,6 @@
+prep,lv_min,lv_selected,rmsecv,r2cv
+raw,25,22,0.197,0.9996
+snv,19,15,2.958,0.9183
+sg1,2,2,0.259,0.9994
+snv_sg1,25,18,4.171,0.8376
+time_only_benchmark,,,3.709,0.8716

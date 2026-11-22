@@ -1,6 +1,8 @@
 # 13_raman_load.R
-# M3.1: Raman spectra at the offline penicillin samples, preprocessed with
-# SNV + Savitzky-Golay first derivative. Output feeds the PLS model (14_).
+# M3.1: Raman spectra at the offline penicillin samples, preprocessed with a
+# Savitzky-Golay first derivative. Output feeds the PLS model (14_).
+# SNV was pre-registered but dropped on Nov 22 after training-only CV (14a_):
+# it removes concentration information here. See docs/m3_decisions.md #4.
 # Data: IndPenSim (simulated), Goldrick et al., Mendeley Data, DOI 10.17632/pdnjz7zz5x.2
 #
 # Memory: the raw file is ~2.5 GB and 2,200 of its columns are Raman. awk keeps
@@ -58,8 +60,8 @@ print(raw[time > 30, .(n = .N, mean_diff = round(mean(P_diff), 3),
 X_raw <- as.matrix(raw[, ..raman_cols])
 wn    <- as.numeric(raman_cols)
 
-X_snv <- standardNormalVariate(X_raw)
-X_pp  <- savitzkyGolay(X_snv, m = 1, p = 2, w = 15)   # loses 7 points at each end
+X_snv <- standardNormalVariate(X_raw)                 # shown in the figure only (rejected, #4)
+X_pp  <- savitzkyGolay(X_raw, m = 1, p = 2, w = 15)   # loses 7 points at each end
 wn_pp <- as.numeric(colnames(X_pp))
 
 # ---- Look before deciding the spectral range --------------------------------
@@ -68,9 +70,9 @@ idx <- which(raw$batch == one)
 long <- rbindlist(list(
   data.table(step = "1 Raw", sample = rep(idx, length(wn)),
              wn = rep(wn, each = length(idx)), value = c(X_raw[idx, ])),
-  data.table(step = "2 SNV", sample = rep(idx, length(wn)),
+  data.table(step = "2 SNV (not used: removes concentration information)", sample = rep(idx, length(wn)),
              wn = rep(wn, each = length(idx)), value = c(X_snv[idx, ])),
-  data.table(step = "3 SNV + SG 1st derivative", sample = rep(idx, length(wn_pp)),
+  data.table(step = "3 SG 1st derivative (used)", sample = rep(idx, length(wn_pp)),
              wn = rep(wn_pp, each = length(idx)), value = c(X_pp[idx, ]))
 ))
 long[, P_offline := raw$P_offline[sample]]
@@ -101,5 +103,5 @@ saveRDS(list(meta  = raw[, .(batch, time, strategy, role, disturbance_90h, PAT_r
                              P_offline, P_online)],
              X_raw = X_raw, wn_raw = wn,
              X_pp  = X_pp,  wn_pp  = wn_pp,
-             pp    = list(snv = TRUE, sg_deriv = 1, sg_poly = 2, sg_window = 15)),
+             pp    = list(snv = FALSE, sg_deriv = 1, sg_poly = 2, sg_window = 15)),
         here::here("data", "processed", "raman_offline.rds"))

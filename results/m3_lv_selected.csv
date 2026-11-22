@@ -1,0 +1,3 @@
+range,n_wavenumbers,lv_min,lv_selected,rmsecv,bias,r2cv
+main,2094,2,2,0.259,0,0.9994
+fingerprint,1501,4,2,0.262,0,0.9994
