@@ -1,0 +1,4 @@
+phase,n,rmse_vs_sim,bias_vs_sim,pct_beyond_T2,pct_beyond_Q
+before (76-86 h),550,0.262,-0.083,0,0.7
+event (86-92 h),330,0.241,-0.062,0,0.6
+after (92-104 h),671,0.261,-0.082,0,0.9

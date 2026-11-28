@@ -1,0 +1,4 @@
+role,n,rmsep,bias,slope,r2,rmsep_pls,rmsep_time_only,pct_beyond_T2,pct_beyond_Q
+test,527,0.2555,-0.001,1.0019,0.9993,0.255,4.305,1.5,1.1
+test_disturbance,198,0.2568,-0.0357,1.0004,0.9992,0.257,4.856,0,1
+test_fault,198,0.2457,-0.0361,1.0008,0.9992,0.246,9.625,13.6,0

@@ -1,0 +1,5 @@
+set,n,rmsep,bias,sep,slope,intercept,r2,pass_rmsep,pass_bias,pass_slope,verdict
+all test,527,0.2555,-0.001,0.2557,1.0019,-0.0291,0.9993,TRUE,TRUE,TRUE,PASS
+recipe,178,0.2652,-0.0199,0.2651,1.0045,-0.087,0.9992,TRUE,TRUE,,PASS
+operator,176,0.2649,0.0076,0.2655,1.001,-0.0063,0.9992,TRUE,TRUE,,PASS
+apc_raman,173,0.2348,0.0096,0.2353,1.0005,0.0013,0.9995,TRUE,TRUE,,PASS
