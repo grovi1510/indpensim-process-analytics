@@ -24,11 +24,18 @@ Recorded before fitting, same rule as M2. Data: IndPenSim (simulated). Change a 
 5. **Number of latent variables:** leave-batch-out cross-validation on the training batches (one batch per fold). Choose the smallest number of LVs whose cross-validated MSE is within one standard error (between batches) of the minimum. Search up to 15.
 6. **Spectral range:** 300–2393 cm⁻¹ (2393 is the upper end left after the derivative window). Below 300 cm⁻¹ the preprocessed spectrum is a rising baseline that changes with batch age, not bands. Sensitivity check: the same cross-validation on 300–1800 cm⁻¹ (without the band near 2000 cm⁻¹), reported alongside; it does not replace the main range.
 7. **M2 Phase I batches:** kept in calibration. Being unusual for process monitoring is not a reason to drop a batch from a spectral calibration. Training samples beyond the 99% PLS T² or Q limits are reviewed and reported, not removed automatically; a batch is removed only with a documented cause, and then the model is reported with and without it.
+   - **Review, Nov 22 (2-LV SG model):** Q 12 of 1,039 beyond 99% (about 10 expected). T² 36, concentrated in batches 9, 30, 33, 34, 40, 49 and 51, all at 168 h or later. These samples are high-leverage (extreme scores), not misfits: CV RMSE 0.268 g/L for those batches vs 0.258 for the rest, largest absolute error 0.89 vs 0.98 g/L. No cause for removal found; all kept.
 
 ## Known limitation to test in M3.3
 
 8. **Time confound.** In the training batches, offline penicillin correlates with batch time (r = 0.91), and the wavenumber-by-wavenumber correlation of the SNV + SG spectrum with penicillin is almost identical to its correlation with time (r = 0.99 between the two profiles). The model may partly read batch age. The SG-only model beats a time-only model by a factor of about 14 in CV (0.26 vs 3.71 g/L), so it is not only reading batch age; M3.3 still checks prediction errors against batch time and on batches where penicillin departs from its usual time course (low-titer and fault batches).
 
-## Open (decide after M3.2, before M3.3)
+## Acceptance criteria (fixed Nov 27, before the test set was opened)
 
-9. **Acceptance criteria:** RMSEP, bias and slope limits, written down before the test set is opened.
+9. **Pass/fail on the 27 `test` batches** (offline penicillin as reference, 2-LV SG model, predicted once):
+   - RMSEP ≤ 0.5 g/L (about twice the CV error of 0.26 g/L; about 1.4% of the 0–36 g/L range).
+   - |bias| ≤ 0.1 g/L (the size of the offline reference's own offset, #1).
+   - Slope of predicted on offline between 0.97 and 1.03 (full test set).
+   - Stability: each control strategy (recipe, operator, Raman APC) meets the RMSEP and bias limits on its own.
+   - **Reported, not pass/fail:** 90 h event batches (`test_disturbance`) and fault batches (`test_fault`); errors by batch time and against a time-only benchmark (#8); share of test samples beyond the training 99th percentiles of T² and Q (empirical limits replace the F-based T² limit, which flagged 36 training samples against about 10 expected).
+   - If a criterion fails, the model is not refitted on test results; the failure is reported with its likely cause.
