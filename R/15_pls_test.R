@@ -1,6 +1,8 @@
 # 15_pls_test.R
 # M3.3: one-time test of the 2-LV PLS model on batches it never saw.
 # Acceptance criteria fixed before this was run: docs/m3_decisions.md #9.
+# Re-runs are deterministic (no refitting); output tables were added after the
+# first run (time bins, fault T2 table, limits) without changing any result.
 # Data: IndPenSim (simulated), Goldrick et al., Mendeley Data, DOI 10.17632/pdnjz7zz5x.2
 
 library(data.table)
@@ -84,6 +86,7 @@ meta[, t_bin := cut(time, seq(0, 312, 24), include.lowest = TRUE)]
 time_tab <- meta[role == "test", .(n = .N, mean_res = round(mean(res), 3),
                                    rmse = round(sqrt(mean(res^2)), 3)), keyby = t_bin]
 cat("\n== Test errors by batch time ==\n"); print(time_tab)
+fwrite(time_tab, here::here("results", "m3_test_time_bins.csv"))
 
 # T² / Q: empirical 99th percentiles of the training samples (#9)
 lim <- meta[role == "train", .(T2 = quantile(T2, 0.99), Q = quantile(Q, 0.99))]
@@ -91,6 +94,16 @@ meta[, beyond := T2 > lim$T2 | Q > lim$Q]
 tq_tab <- meta[, .(n = .N, pct_beyond_T2 = round(100 * mean(T2 > lim$T2), 1),
                    pct_beyond_Q = round(100 * mean(Q > lim$Q), 1)), by = role]
 cat("\n== Share of samples beyond training 99th percentiles ==\n"); print(tq_tab)
+
+# Which fault batches leave the calibration space, and when (compare with fault onset)
+fault_t2 <- meta[role == "test_fault" & T2 > lim$T2,
+                 .(n_T2 = .N, first_h = min(time), last_h = max(time),
+                   final_P = round(meta[batch == .BY$batch][which.max(time), P_offline], 1)),
+                 by = batch]
+fault_t2 <- fread(here::here("results", "fault_detection.csv"))[, .(batch, onset_h)][fault_t2, on = "batch"]
+cat("\n== Fault batches beyond the T2 limit ==\n"); print(fault_t2)
+fwrite(fault_t2, here::here("results", "m3_fault_T2.csv"))
+fwrite(lim, here::here("results", "m3_T2_Q_limits.csv"))
 
 held <- info[, .(role, n, rmsep, bias, slope, r2)][bench, on = "role"][
   tq_tab[role != "train", !"n"], on = "role"]

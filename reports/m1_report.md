@@ -1,32 +1,36 @@
 # M1: The unlabeled 90 h event and univariate control charts
 Gabriela Rovi
-2026-11-03
+2026-11-27
 
 > **All data in this report is simulated.** It comes from the IndPenSim
 > benchmark, not from a real plant.
 
 ## Summary
 
-- Eleven of the 100 batches show a sharp dissolved-oxygen (DO2) crash at
-  about 90 h that no label column in the dataset marks. Ten of them are
-  normal-operation batches; one is a fault batch.
-- The affected batches produce more CO₂ before the event: their carbon
-  evolution rate (CER) is higher at similar oxygen uptake, and they are
-  already oscillating hours before the observed disturbance.
+- Eleven of the 100 batches were found to show a sharp dissolved-oxygen
+  (DO2) crash at about 90 h that no label column in the dataset marks.
+  Ten of them were normal-operation batches, and one was a fault batch.
+- The affected batches produced more CO₂ before the event: their carbon
+  evolution rate (CER) was higher at similar oxygen uptake, and they
+  were already oscillating hours before the observed disturbance.
 - At the scheduled aeration step (90.2 h in every batch), these batches
-  crash: DO2 and pH drop within one sample, the base pump hits its
-  maximum for 1–1.5 h, and pH takes about 2 h to recover.
-- Univariate control charts flag most of these batches as unusual, but
-  before the event happens, not when it happens. They also alarm on 10
-  of 27 normal test batches.
-- M2 will test whether multivariate monitoring (PCA with Hotelling’s T²
-  and Q) can detect the event itself with fewer false alarms.
+  crashed. DO2 and pH dropped within one sample, the base pump reached
+  its maximum for 1–1.5 h, and pH took about 2 h to recover.
+- Univariate control charts flagged most of these batches as unusual,
+  but before the event happened rather than when it happened.
+  Additionally, they alarmed on 10 of 27 normal test batches.
+- Therefore, M2 was set up to test whether multivariate monitoring (PCA
+  with Hotelling’s T² and Q) could detect the event itself with fewer
+  false alarms.
 
 ## Purpose
 
-This first milestone has two aims: characterize an unlabeled disturbance
-found while exploring the data, and set a univariate monitoring baseline
-for it. The baseline is what the multivariate model in M2 has to beat.
+The purpose of this first milestone was twofold:
+
+1.  To characterize an unlabeled disturbance that was found while
+    exploring the data.
+2.  To set a univariate monitoring baseline for it, which the
+    multivariate model in M2 would then have to beat.
 
 ## Data
 
@@ -55,19 +59,19 @@ for it. The baseline is what the multivariate model in M2 has to beat.
 ![Time relative to the aeration step at 90.2 h (dashed line). Black:
 event batches; gray: no-event batches.](../figures/event_90h_zoom.png)
 
-Every batch receives the same aeration step, from 60 to 75 L/h at 90.2
-h. In the no-event batches it causes only a small blip. In the event
-batches:
+Every batch received the same aeration step, from 60 to 75 L/h at 90.2
+h. In the no-event batches it caused only a small blip. On the other
+hand, in the event batches three phases were observed:
 
-- **Before the step**, from at least 86 h, the event batches are already
-  unstable: oxygen uptake (OUR), the CER/OUR ratio, base flow (Fb) and
-  pH oscillate where the other batches are flat.
-- **At the step**, DO2 crashes, OUR spikes, the CER/OUR ratio drops and
-  pH falls from 6.5 to about 6.1, all within one 0.2 h sample. At this
-  resolution their order can’t be resolved.
-- **After the step**, base flow, the pH controller’s output, rises to
-  its maximum within about 0.4 h and stays there for 1–1.5 h. pH takes
-  about 2 h to recover.
+- **Before the step**, from at least 86 h, the event batches were
+  already unstable: oxygen uptake (OUR), the CER/OUR ratio, base flow
+  (Fb) and pH oscillated where the other batches were flat.
+- **At the step**, DO2 crashed, OUR spiked, the CER/OUR ratio dropped
+  and pH fell from 6.5 to about 6.1, all within one 0.2 h sample. At
+  this resolution, their order could not be resolved.
+- **After the step**, base flow, the pH controller’s output, rose to its
+  maximum within about 0.4 h and stayed there for 1–1.5 h. pH took about
+  2 h to recover.
 
 | Batch | Aeration step (h) | DO2 minimum (h) | DO2 minimum (mg/L) | Lag (h) |
 |------:|------------------:|----------------:|:-------------------|--------:|
@@ -85,9 +89,10 @@ batches:
 Aeration step vs DO2 minimum in the 10 normal-operation event batches.
 Negative lag: DO2 minimum before the step.
 
-In 8 of 10 batches the DO2 minimum falls within one sample of the step.
-Batches 32 and 64 bottom out 2.2 h *before* it. Batch 64 also has the
-shallowest dip, so the step may not be the only trigger.
+In 8 of 10 batches, the DO2 minimum fell within one sample of the step.
+However, batches 32 and 64 bottomed out 2.2 h *before* it, and batch 64
+also had the shallowest dip. Therefore, the step may not be the only
+trigger.
 
 *Code:* `R/09_event_zoom.R`
 
@@ -97,53 +102,57 @@ shallowest dip, so the step may not be the only trigger.
 strategy; batches near the boundary
 labeled.](../figures/event_90h_pre_activity.png)
 
-Before the event (70–88 h), the event batches have a higher CER: median
+Before the event (70–88 h), the event batches had a higher CER: median
 1.55 vs 1.41 (Wilcoxon p = 3.3 × 10<sup>-7</sup>). The groups barely
-overlap: the lowest event batch sits at 1.51, and only 2 no-event
-batches reach that level. OUR is also higher on average (p = 4.0 ×
-10<sup>-4</sup>), but its ranges overlap widely. The event occurs in all
-three control strategies. The hypothesis was generated and tested on the
-same batches, so this result is exploratory; M2’s held-out batches are
-the first independent check.
+overlapped, as the lowest event batch sat at 1.51 and only 2 no-event
+batches reached that level. OUR was also higher on average (p = 4.0 ×
+10<sup>-4</sup>), but its ranges overlapped widely. Additionally, the
+event occurred in all three control strategies. The hypothesis was
+generated and tested on the same batches, so this result is exploratory;
+the held-out batches in M2 were the first independent check.
 
-Batches near the boundary show the effect is graded. Batch 89 has the
-event with the lowest CER of the group, and batches 66 and 17 sit at the
-same level without it. Batch 61 (CER 1.50) shows strain without the
-crash: its pH stays below 6.3 from 79 to 89 h and its base pump spends
-22 h at maximum, against a median of 3 h.
+The batches near the boundary showed that the effect is graded. Batch 89
+had the event with the lowest CER of the group, while batches 66 and 17
+sat at the same level without it. Batch 61 (CER 1.50) showed strain
+without the crash: its pH stayed below 6.3 from 79 to 89 h, and its base
+pump spent 22 h at maximum, against a median of 3 h.
 
 *Code:* `R/05_event_90h_test.R` (boxplot and tests), `R/09_event_zoom.R`
 (base-pump hours)
 
 ### Working hypothesis
 
-Batches with high CO₂ production strain the pH loop before 90 h. The
-aeration step then pushes them over: the base pump saturates and pH
-falls until the disturbance passes. This is an association in simulated
-data, not a confirmed mechanism. OUR and the CER/OUR ratio are
-calculated from the off-gas balance, and their spikes at the step may
-partly be calculation artifacts. DO2, pH and base flow are direct
-measurements and tell the same story.
+The working hypothesis was that batches with high CO₂ production strain
+the pH loop before 90 h, and that the aeration step then pushes them
+over: the base pump saturates and pH falls until the disturbance passes.
+This is an association in simulated data, not a confirmed mechanism. OUR
+and the CER/OUR ratio are calculated from the off-gas balance, so their
+spikes at the step may partly be calculation artifacts. On the other
+hand, DO2, pH and base flow are direct measurements, and they tell the
+same story.
 
 ## Can univariate control charts see it?
 
 ### Method
 
-The charts follow the control loops. pH and temperature (T) are
-controlled variables and get fixed limits. Base flow (Fb, the pH
-controller’s output), DO2 and CER follow a trajectory through the batch
-and get time-varying limits.
+The charts were organized by control loop, for two reasons:
 
-- **Reference:** 16 recipe training batches. Two batches with unlabeled
-  excursions were excluded as Phase I clean-up: batch 7 (pH, 161–206 h)
-  and batch 20 (temperature, about 90 h).
+1.  pH and temperature (T) are controlled variables, so they were given
+    fixed limits.
+2.  Base flow (Fb, the pH controller’s output), DO2 and CER follow a
+    trajectory through the batch, so they were given time-varying
+    limits.
+
+- **Reference:** 16 recipe training batches were used. Two batches with
+  unlabeled excursions were excluded as Phase I clean-up: batch 7 (pH,
+  161–206 h) and batch 20 (temperature, about 90 h).
 - **Fixed limits:** mean ± 3 SD after 50 h of start-up.
 - **Time-varying limits:** mean ± 3 SD across reference batches at each
   0.1 h point, with at least 10 reference batches per point. The SD is
   floored at its 10th percentile, and the lower limit at 0.
-- **Batch-level alarm:** a batch is flagged for a variable when its
-  share of time outside the limits exceeds the worst reference batch,
-  and flagged overall if any variable flags it.
+- **Batch-level alarm:** a batch was flagged for a variable when its
+  share of time outside the limits exceeded that of the worst reference
+  batch, and flagged overall if any variable flagged it.
 - **Timing:** the first point outside the limits, compared with onset:
   88 h for events, the earliest DO2 minimum among the event batches (32
   and 64); the fault reference signal for faults.
@@ -174,21 +183,21 @@ Batches flagged by the end of the batch.
 
 First alarm relative to onset, for flagged batches.
 
-- **The event is not detected when it happens.** 7 of the 10 event
-  batches first alarm 37–78 h before onset, consistent with these
-  batches being different all along. Batch 18 alarms at 86.2 h, during
-  the instability before the step. Only batch 89 alarms after onset, 45
-  h late; batch 64 is missed.
-- **Normal batches alarm often:** 10 of 27 with all five charts, 7 of 27
-  without Fb.
+- **The event was not detected when it happened.** 7 of the 10 event
+  batches first alarmed 37–78 h before onset, which is consistent with
+  these batches being different all along. Batch 18 alarmed at 86.2 h,
+  during the instability before the step. Only batch 89 alarmed after
+  onset, 45 h late, and batch 64 was missed.
+- **Normal batches alarmed often:** 10 of 27 with all five charts, and 7
+  of 27 without Fb.
 
 ### Base flow: controller effort, not noise
 
-Most Fb alarms on normal batches are long stretches at high base flow,
+Most Fb alarms on normal batches were long stretches at high base flow,
 spread evenly across the three control strategies. Fb is the pH
 controller’s output, so these stretches show the controller working hard
-to hold pH. A separate check counts hours at the base-pump maximum (Fb ≥
-224 L/h) in each no-event batch:
+to hold pH. Therefore, a separate check was performed, counting the
+hours at the base-pump maximum (Fb ≥ 224 L/h) in each no-event batch:
 
 | Batch | Hours at maximum | CER 70–88 h | Role  | Strategy  |
 |------:|-----------------:|:------------|:------|:----------|
@@ -203,23 +212,23 @@ to hold pH. A separate check counts hours at the base-pump maximum (Fb ≥
 No-event batches with more than 10 h at the base-pump maximum (median
 across all no-event batches: 3.2 h).
 
-The check finds batch 7, already excluded on other grounds, which
-supports it as a screen. Most of these batches have ordinary CER, so
-base-pump saturation has more than one cause. Five of the seven are
-Raman-APC batches; with so few batches, that is an observation, not a
-finding. The training batches on this list are review candidates for the
-M2 reference set.
+The check found batch 7, which had already been excluded on other
+grounds, and this supports its use as a screen. Most of these batches
+had ordinary CER, so base-pump saturation has more than one cause. Five
+of the seven were Raman-APC batches; with so few batches, this is an
+observation rather than a finding. The training batches on this list
+were carried forward as review candidates for the M2 reference set.
 
 *Code:* `R/09_event_zoom.R`
 
 ## Faults 91–100 (secondary)
 
-All ten fault batches are flagged, with or without Fb. Eight alarm at
-the first sample after the fault starts, consistent with sudden faults.
-The other two (93 and 96) alarm earlier for unrelated reasons, so their
-response after onset is not measured here.
+All ten fault batches were flagged, with or without Fb. Eight alarmed at
+the first sample after the fault started, which is consistent with
+sudden faults. The other two (93 and 96) alarmed earlier for unrelated
+reasons, so their response after onset could not be measured here.
 
-## Limits
+## Limitations
 
 - **Simulated data.** Results describe the IndPenSim simulator, not a
   real process.
@@ -237,11 +246,21 @@ response after onset is not measured here.
 - **One variable at a time.** The charts can’t distinguish a high base
   flow that matches high CO₂ production from one that doesn’t.
 
-## Next: M2
+## Conclusion
 
-PCA on the normal training batches, monitored with Hotelling’s T² and Q.
-Before fitting, the reference set and the treatment of event batches
-will be fixed and recorded. The questions:
+The purpose of this milestone was to characterize the unlabeled 90 h
+event and to set a univariate baseline for detecting it. The event was
+characterized as a crash at the scheduled aeration step in batches with
+high CO₂ production, and the univariate charts were shown to flag these
+batches early but not at the event itself, with a high false-alarm rate.
+In the end, this baseline set the bar for M2.
+
+### Future Work
+
+The next milestone (M2) applies PCA to the normal training batches,
+monitored with Hotelling’s T² and Q. Before fitting, the reference set
+and the treatment of the event batches will be fixed and recorded. The
+questions to be answered are:
 
 1.  Does T² or Q detect the event at 90 h, rather than only flagging the
     batch as different?
